@@ -1,0 +1,80 @@
+Person 3 — Experiment Design & Results
+
+Results summary
+
+Across ten trials per sample size, mean training error rose slightly overall,
+from 18.560% at 250 rows to 18.925% at 8,000. Mean test error fell from 19.675%
+to 19.200%, corresponding to 80.800% test accuracy at 8,000. The lowest mean
+test error was 19.155% at 6,000 rows, just 0.045 percentage points below the
+full-pool result. Using a descriptive threshold of 0.25 percentage points from
+the full-pool error at every subsequent size, improvements began to level off
+around 500 rows.
+
+The mean gap fell from 1.115 to 0.275 percentage points. It rose slightly from
+1,000 to 2,000 rows and from 6,000 to 8,000. Random subset composition can
+explain these small fluctuations. The endpoint comparison supports the expected
+generalization pattern for this model and split. Error bars show trial-to-trial
+standard deviations conditional on the fixed test set. The zero bars at 8,000
+reflect reusing the entire training pool on each trial.
+
+Presentation script (about 3–4 minutes)
+
+[Experiment design]
+
+Our question was how the number of training examples affects bank churn
+prediction with logistic regression. I measured two things: how often the model
+made a mistake on the data it had seen, and how often it made a mistake on
+customers it had never seen. The difference is our estimated generalization gap.
+
+I started with 10,000 customers and removed the customer ID. I made one
+stratified split, with 8,000 customers in the training pool and 2,000 in the test
+set. Stratification kept the churn rate near 20 percent in both groups. I kept
+the same 2,000 test customers throughout, so a change in error reflects fitting
+on a different training sample, with the difficulty of the test questions held
+constant.
+
+I tested seven training sizes, from 250 to 8,000. At each size I ran ten trials
+with seeded stratified sampling. Each fit used the same logistic regression
+settings. A pipeline standardized the numerical predictors and one-hot encoded
+country and gender using only the selected training rows. It then applied those
+fitted transformations to the test set.
+
+[Graph 1]
+
+The first graph shows mean training and test error. The bars show one standard
+deviation across trials. Training error stayed near 19 percent, rising slightly
+overall from 18.56 to 18.93 percent. A small training subset can be easier to
+fit, especially if its particular mix of customers happens to favor the model.
+
+Meanwhile, test error improved from about 19.68 percent to 19.20 percent, giving
+80.80 percent test accuracy with the full pool. By 500 rows, every remaining
+mean test error was within a quarter of a percentage point of the full-pool
+result. That quarter-point cutoff is a descriptive way to mark where the curve
+starts to level off. The lowest mean was 19.155 percent at 6,000 rows, only
+slightly below the 8,000-row result.
+
+[Graph 2]
+
+The second graph shows test error minus training error directly. The average gap
+fell from approximately 1.12 percentage points at 250 rows to 0.28 points at
+8,000. The curve has small bumps, including between 1,000 and 2,000 rows. Random
+variation in which customers enter the training subsets can account for small
+fluctuations, and generalization theory allows for them. At 8,000 there is only
+one possible subset, so those ten fits give the same result and the bars collapse
+to zero. There is still uncertainty about how the model would perform on other
+test sets or future customers.
+
+[MATH 447 connection]
+
+Logistic regression connects to empirical risk minimization, or ERM. Our
+implementation chooses coefficients by minimizing training logistic loss with a
+regularization penalty. For evaluation, we count classification mistakes.
+Under that zero-one loss, training error is the empirical risk L_S(h), while
+the held-out test error is our estimate of the population risk L_D(h). Their
+difference estimates the signed generalization gap.
+
+As a representative training sample grows, it usually captures more of the
+variation in the underlying population, which can reduce overfitting and
+generalization uncertainty. We see that broad pattern here: test error improved
+modestly and the gap narrowed overall. Most of the improvement in test error
+came early on this dataset.
