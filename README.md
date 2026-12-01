@@ -1,4 +1,33 @@
-# Bank churn prediction — experiment results
+# Report
+
+## Combined Parts 2 and 3 · Engineered-feature results
+
+[Open the combined notebook in Colab](https://colab.research.google.com/github/YJH19221230/MATH447-Final-Project/blob/main/report.ipynb) once it is on GitHub. You can also upload the [notebook](report.ipynb) directly to Colab. Choose **Run all**. The notebook downloads the CSV from GitHub when a local copy is missing. If Colab cannot access GitHub, upload the [dataset](Bank%20Customer%20Churn%20Prediction%20Project.csv) through Colab's Files panel and rerun the data cell.
+
+We use one L2-regularized logistic regression algorithm with `C=1` and one fixed set of 2,000 test customers. The Math 447 features retain age, add age squared, and replace the raw product count with groups for 1, 2, and 3+ products. Encoding and scaling are fitted on each training subset. The exploratory churn plots use the training pool.
+
+| Full-pool feature set | Train error | Test error | Test ROC-AUC |
+|---|---:|---:|---:|
+| Raw features | 18.925% | 19.200% | 0.7748 |
+| DSO 510 features | 17.988% | 17.300% | 0.7915 |
+| Math 447 features | 14.525% | **14.000%** | **0.8448** |
+
+The always-stay baseline was 20.35% on the same test set. At 8,000 rows, the Math 447 fit's training logistic loss was **0.36131579** and its L2 penalty was **0.00119115**, giving a regularized ERM objective of **0.36250694**.
+
+Across ten stratified trials per size with the Math 447 features, mean test error decreased from **16.605% at 250 rows to 14.000% at 8,000**. Mean training error changed from **14.760% to 14.525%**, and the signed gap moved from **+1.845 to −0.525 percentage points**. At full size, test error was 0.525 points below training error on this split. Starting at 6,000 rows, all remaining mean test errors were within 0.25 points of the full-pool error.
+
+![Engineered-feature training and test error by sample size](combined_results/error_vs_sample_size.png)
+
+![Engineered-feature generalization gap by sample size](combined_results/generalization_gap_vs_sample_size.png)
+
+- [Feature comparison](combined_results/feature_comparison.csv)
+- [Sample-size summary](combined_results/sample_size_results.csv) and [all 70 trials](combined_results/sample_size_trials.csv)
+- [Fitted coefficients](combined_results/coefficients.csv) and [coefficient chart](combined_results/fig_coefficients.png)
+- [Churn distribution](combined_results/fig_churn_distribution.png), [churn by feature](combined_results/fig_churn_by_feature.png), and [test confusion matrix](combined_results/fig_confusion_matrix.png)
+
+## Initial Part 3 experiment · Raw features
+
+The report below records the original experiment and its companion Python script and presentation notes. The combined notebook above contains the updated feature engineering and training-size results.
 
 **Research question**  
 How does training sample size affect bank churn prediction and the generalization gap of logistic regression?
@@ -76,6 +105,6 @@ Age had the largest absolute coefficient among the transformed predictors. With 
 
 ## Project files
 
-- [Experiment script](experiment.py)
+- [Finding ERM script](findingERM.py)
 - [Full classification results CSV](sample_size_results.csv)
 - [Presentation script](presentation.txt)
