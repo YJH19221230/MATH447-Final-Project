@@ -89,13 +89,12 @@ def run_experiment():
     )
 
 
-def make_plot(results, title, ylabel):
-    fig, ax = plt.subplots(figsize=(10, 5.5), layout="constrained")
-    sizes = results["training_size"]
-    ax.set_xscale("log")
-    ax.set_xticks(sizes, [f"{size:,}" for size in sizes])
+def make_plot(sample_sizes, x_pos, title, ylabel):
+    fig, ax = plt.subplots(figsize=(11, 6))
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels([f"{int(size):,}" for size in sample_sizes])
     ax.minorticks_off()
-    ax.set(xlabel="Training sample size (log scale)", ylabel=ylabel, title=title)
+    ax.set(xlabel="Training sample size", ylabel=ylabel, title=title)
     ax.yaxis.set_major_formatter(PercentFormatter(xmax=1))
     ax.grid(axis="y", alpha=0.25)
     ax.set_axisbelow(True)
@@ -103,28 +102,33 @@ def make_plot(results, title, ylabel):
 
 
 def save_plots(results):
+    sample_sizes = results["training_size"].tolist()
+    x_pos = np.arange(len(sample_sizes))
     fig, ax = make_plot(
-        results, "Training and Testing Error vs Training Sample Size", "Error rate"
+        sample_sizes, x_pos, "Training and Testing Error vs Training Sample Size", "Error rate"
     )
     for metric, label in [("train_error", "Training error"), ("test_error", "Test error")]:
         ax.errorbar(
-            results["training_size"], results[f"mean_{metric}"],
+            x_pos, results[f"mean_{metric}"],
             yerr=results[f"std_{metric}"], fmt="o-", capsize=4, label=label,
         )
     ax.legend(title="Mean ± 1 trial SD")
+    fig.tight_layout()
     fig.savefig(PROJECT_DIR / "error_vs_sample_size.png", dpi=220)
     plt.close(fig)
 
     fig, ax = make_plot(
-        results, "Generalization Gap vs Training Sample Size", "Test error − training error"
+        sample_sizes, x_pos, "Generalization Gap vs Training Sample Size",
+        "Test error − training error",
     )
     ax.axhline(0, linestyle="--", linewidth=1, alpha=0.5)
     ax.errorbar(
-        results["training_size"], results["mean_generalization_gap"],
+        x_pos, results["mean_generalization_gap"],
         yerr=results["std_generalization_gap"], fmt="o-", capsize=4,
         label="Mean ± 1 trial SD",
     )
     ax.legend()
+    fig.tight_layout()
     fig.savefig(PROJECT_DIR / "generalization_gap_vs_sample_size.png", dpi=220)
     plt.close(fig)
 
