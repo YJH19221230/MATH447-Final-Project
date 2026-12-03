@@ -1,4 +1,4 @@
-"""Measure how sample size affects logistic regression for bank churn."""
+"""Initial Part 3 run with RAW features (kept for reference; final results are in report.ipynb)."""
 
 from pathlib import Path
 
@@ -18,6 +18,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
+OUTPUT_DIR = PROJECT_DIR / "initial_raw_results"  # raw-feature run kept for reference
 SEED = 42
 N_TRIALS = 10
 REQUESTED_SIZES = (250, 500, 1000, 2000, 4000, 6000, 8000)
@@ -114,7 +115,7 @@ def save_plots(results):
         )
     ax.legend(title="Mean ± 1 trial SD")
     fig.tight_layout()
-    fig.savefig(PROJECT_DIR / "error_vs_sample_size.png", dpi=220)
+    fig.savefig(OUTPUT_DIR / "error_vs_sample_size.png", dpi=220)
     plt.close(fig)
 
     fig, ax = make_plot(
@@ -129,7 +130,7 @@ def save_plots(results):
     )
     ax.legend()
     fig.tight_layout()
-    fig.savefig(PROJECT_DIR / "generalization_gap_vs_sample_size.png", dpi=220)
+    fig.savefig(OUTPUT_DIR / "generalization_gap_vs_sample_size.png", dpi=220)
     plt.close(fig)
 
 
@@ -199,7 +200,7 @@ def main():
     results = run_experiment()
     print("\nTrial means and sample standard deviations (rates):")
     print(results.to_string(index=False, float_format=lambda value: f"{value:.6f}"))
-    results.to_csv(PROJECT_DIR / "sample_size_results.csv", index=False)
+    results.to_csv(OUTPUT_DIR / "sample_size_results.csv", index=False)
     save_plots(results)
     print_interpretation(results)
 

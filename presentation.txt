@@ -2,20 +2,23 @@ Person 3 — Experiment Design & Results
 
 Results summary
 
-Across ten trials per sample size, mean training error rose slightly overall,
-from 18.560% at 250 rows to 18.925% at 8,000. Mean test error fell from 19.675%
-to 19.200%, corresponding to 80.800% test accuracy at 8,000. The lowest mean
-test error was 19.155% at 6,000 rows, just 0.045 percentage points below the
-full-pool result. Using a descriptive threshold of 0.25 percentage points from
-the full-pool error at every subsequent size, improvements began to level off
-around 500 rows.
+Using the Math 447 features (age, age squared, and product groups 1 / 2 / 3+)
+and L2-regularized logistic regression with C = 1, across ten trials per sample
+size, mean training error rose from 10.400% at 50 rows to 14.525% at 8,000. Mean
+test error fell from 19.810% to 14.000%, corresponding to 86.000% test accuracy
+at 8,000. The always-stay baseline on the same test set is 20.35%. Most of the
+improvement came early: test error fell 4.3 of its 5.8 points between 50 and
+500 rows. Using a descriptive threshold of 0.25 percentage points from the
+full-pool error at every subsequent size, improvements leveled off around 6,000
+rows.
 
-The mean gap fell from 1.115 to 0.275 percentage points. It rose slightly from
-1,000 to 2,000 rows and from 6,000 to 8,000. Random subset composition can
-explain these small fluctuations. The endpoint comparison supports the expected
-generalization pattern for this model and split. Error bars show trial-to-trial
-standard deviations conditional on the fixed test set. The zero bars at 8,000
-reflect reusing the entire training pool on each trial.
+The mean gap fell from 9.41 percentage points at 50 rows to 3.91 at 100 and
+1.85 at 250, and stayed within one point of zero from 500 rows on. From 2,000
+rows on, the mean gap was slightly negative (about −0.5 to −0.7 points), which
+reflects which customers are in the fixed test set rather than a real effect.
+Error bars show trial-to-trial standard deviations conditional on the fixed test
+set. The zero bars at 8,000 reflect reusing the entire training pool on each
+trial.
 
 Presentation script (about 3–4 minutes)
 
@@ -26,55 +29,57 @@ prediction with logistic regression. I measured two things: how often the model
 made a mistake on the data it had seen, and how often it made a mistake on
 customers it had never seen. The difference is our estimated generalization gap.
 
-I started with 10,000 customers and removed the customer ID. I made one
-stratified split, with 8,000 customers in the training pool and 2,000 in the test
-set. Stratification kept the churn rate near 20 percent in both groups. I kept
-the same 2,000 test customers throughout, so a change in error reflects fitting
-on a different training sample, with the difficulty of the test questions held
-constant.
+I used the setup from Part 2: the same 13 features, the same logistic regression
+with L2 regularization at C = 1, and one stratified split, with 8,000 customers
+in the training pool and 2,000 in the test set. I kept the same 2,000 test
+customers throughout, so a change in error reflects fitting on a different
+training sample, with the difficulty of the test questions held constant.
 
-I tested seven training sizes, from 250 to 8,000. At each size I ran ten trials
-with seeded stratified sampling. Each fit used the same logistic regression
-settings. A pipeline standardized the numerical predictors and one-hot encoded
-country and gender using only the selected training rows. It then applied those
-fitted transformations to the test set.
+I tested nine training sizes, from 50 to 8,000. At each size I ran ten trials
+with seeded stratified sampling, so every sample kept the 20 percent churn rate.
+Each trial trained a fresh model, and the encoding and scaling were learned from
+that trial's training customers only before being applied to the test set.
 
 [Graph 1]
 
 The first graph shows mean training and test error. The bars show one standard
-deviation across trials. Training error stayed near 19 percent, rising slightly
-overall from 18.56 to 18.93 percent. A small training subset can be easier to
-fit, especially if its particular mix of customers happens to favor the model.
+deviation across trials.
 
-Meanwhile, test error improved from about 19.68 percent to 19.20 percent, giving
-80.80 percent test accuracy with the full pool. By 500 rows, every remaining
-mean test error was within a quarter of a percentage point of the full-pool
-result. That quarter-point cutoff is a descriptive way to mark where the curve
-starts to level off. The lowest mean was 19.155 percent at 6,000 rows, only
-slightly below the 8,000-row result.
+Look at the left side first. With only 50 customers, the model gets about 10
+percent of its own training customers wrong, but almost 20 percent of new
+customers wrong, which is barely better than the 20 percent you'd get by
+predicting that everyone stays. It's fitting the quirks of its small sample
+instead of the real pattern. As we add customers, the two curves move toward
+each other. Training error rises, because a bigger sample is harder to fit
+closely, and test error falls, because the model has more real patterns to
+learn from. By 500 customers the curves meet at about 15 percent, and with the
+full 8,000 the test error is 14.0 percent, or 86 percent accuracy. Most of the
+improvement happens before 500 customers; after that the curve flattens out.
 
 [Graph 2]
 
 The second graph shows test error minus training error directly. The average gap
-fell from approximately 1.12 percentage points at 250 rows to 0.28 points at
-8,000. The curve has small bumps, including between 1,000 and 2,000 rows. Random
-variation in which customers enter the training subsets can account for small
-fluctuations, and generalization theory allows for them. At 8,000 there is only
-one possible subset, so those ten fits give the same result and the bars collapse
-to zero. There is still uncertainty about how the model would perform on other
-test sets or future customers.
+drops from about 9 percentage points at 50 customers to 4 at 100, then 2 at 250,
+and it stays within one point of zero from 500 on. Past 2,000 customers it dips
+slightly below zero, meaning test error is a little lower than training error.
+That's not the model getting better on unseen data; it's just which customers
+happen to be in our test set. The error bars also shrink as the sample grows,
+so the results become more reliable as well as more accurate. At 8,000 there is
+only one possible subset, so those ten fits give the same result and the bars
+collapse to zero.
 
 [MATH 447 connection]
 
 Logistic regression connects to empirical risk minimization, or ERM. Our
-implementation chooses coefficients by minimizing training logistic loss with a
-regularization penalty. For evaluation, we count classification mistakes.
-Under that zero-one loss, training error is the empirical risk L_S(h), while
-the held-out test error is our estimate of the population risk L_D(h). Their
-difference estimates the signed generalization gap.
+implementation chooses coefficients by minimizing the average training logistic
+loss plus an L2 penalty, which is regularized ERM. For evaluation, we count
+classification mistakes. Under that zero-one loss, training error is the
+empirical risk L_S(h), while the held-out test error is our estimate of the
+population risk L_D(h). Their difference estimates the signed generalization
+gap.
 
-As a representative training sample grows, it usually captures more of the
-variation in the underlying population, which can reduce overfitting and
-generalization uncertainty. We see that broad pattern here: test error improved
-modestly and the gap narrowed overall. Most of the improvement in test error
-came early on this dataset.
+Theory says that for a fixed hypothesis class, the gap between empirical and
+true risk shrinks as the sample grows. That's what we see: with a small sample,
+a low training error is misleading, and with a large sample, training error
+becomes a trustworthy estimate of how the model will do on new customers.
+Yipeng will look at how regularization itself affects this gap.
